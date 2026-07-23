@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar API — Laci Anggota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood-0:#2E2318;
+    --wood-1:#3B2E20;
+    --wood-2:#4A3A28;
+    --paper:#EFE6D0;
+    --paper-shadow:#D9CBA0;
+    --ink:#2B2620;
+    --ink-soft:#6B6045;
+    --line:#B9A876;
+    --navy:#1F3A5F;
+    --stamp:#A63A2E;
+    --gap:22px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Source Serif 4', serif;
+    color:var(--paper);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(255,255,255,0.05), transparent 60%),
+      repeating-linear-gradient(90deg, var(--wood-1) 0px, var(--wood-1) 3px, var(--wood-2) 3px, var(--wood-2) 6px),
+      linear-gradient(180deg, var(--wood-0), var(--wood-1) 40%, var(--wood-0));
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:56px 20px 90px;
+  }
+
+  /* ---------- Drawer front / hero ---------- */
+  .drawer{
+    width:100%;
+    max-width:760px;
+    text-align:center;
+    margin-bottom:46px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.28em;
+    font-size:12px;
+    color:#D8C9A0;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{ content:"— "; }
+  .eyebrow::after{ content:" —"; }
+
+  .label-holder{
+    display:inline-block;
+    background:var(--paper);
+    color:var(--ink);
+    padding:18px 44px;
+    border-radius:3px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.4) inset,
+      0 10px 24px rgba(0,0,0,.35);
+    transform:rotate(-0.6deg);
+    position:relative;
+  }
+  .label-holder::before,
+  .label-holder::after{
+    content:"";
+    position:absolute;
+    width:10px; height:10px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #8a8a8a, #3a3a3a 70%);
+    top:50%;
+    transform:translateY(-50%);
+    box-shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+  .label-holder::before{ left:-20px; }
+  .label-holder::after{ right:-20px; }
+
+  .drawer h1{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(28px, 4.4vw, 42px);
+    margin:0 0 6px;
+    letter-spacing:.02em;
+  }
+  .drawer p.sub{
+    margin:0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    letter-spacing:.04em;
+  }
+
+  .controls{
+    margin-top:34px;
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  button.pull{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.04em;
+    color:var(--paper);
+    background:var(--navy);
+    border:1px solid rgba(255,255,255,.15);
+    padding:14px 26px;
+    border-radius:2px;
+    cursor:pointer;
+    box-shadow:0 6px 0 #142839, 0 10px 18px rgba(0,0,0,.4);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button.pull:hover{ transform:translateY(2px); box-shadow:0 4px 0 #142839, 0 8px 14px rgba(0,0,0,.4); }
+  button.pull:active{ transform:translateY(6px); box-shadow:0 0 0 #142839; }
+  button.pull:focus-visible{ outline:3px solid var(--stamp); outline-offset:3px; }
+
+  input.search{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    padding:13px 16px;
+    border-radius:2px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+    min-width:230px;
+  }
+  input.search::placeholder{ color:var(--ink-soft); }
+  input.search:focus-visible{ outline:3px solid var(--stamp); outline-offset:2px; }
+
+  .status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:#D8C9A0;
+    margin-top:18px;
+    min-height:18px;
+  }
+
+  /* ---------- Card grid ---------- */
+  .index{
+    width:100%;
+    max-width:1180px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:var(--gap);
+  }
+
+  .card{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:2px;
+    padding:30px 22px 20px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.5) inset,
+      0 14px 0 -6px var(--paper-shadow),
+      0 16px 22px rgba(0,0,0,.35);
+    opacity:0;
+    transform:translateY(10px);
+    animation:rise .45s ease forwards;
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce){
+    .card{ animation:none; opacity:1; transform:none; }
+  }
+
+  .card .hole{
+    position:absolute; top:12px;
+    width:11px; height:11px;
+    border-radius:50%;
+    background:var(--wood-0);
+    box-shadow:0 1px 2px rgba(255,255,255,.4) inset;
+  }
+  .card .hole.l{ left:16px; }
+  .card .hole.r{ right:16px; }
+
+  .card .tab{
+    position:absolute;
+    top:0; right:20px;
+    background:var(--navy);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:13px;
+    width:26px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:0 0 4px 4px;
+    transform:translateY(-2px);
+  }
+
+  .card .idno{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+
+  .card h2{
+    font-size:21px;
+    margin:6px 0 2px;
+    line-height:1.25;
+    border-bottom:2px solid var(--stamp);
+    display:inline-block;
+    padding-bottom:3px;
+  }
+
+  .card .company{
+    font-style:italic;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:6px 0 14px;
+  }
+
+  .field{
+    display:grid;
+    grid-template-columns:56px 1fr;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    line-height:1.5;
+    margin-bottom:6px;
+    border-top:1px dashed var(--line);
+    padding-top:6px;
+  }
+  .field .k{ color:var(--navy); font-weight:600; }
+  .field .v{ color:var(--ink); word-break:break-word; }
+
+  .empty, .error{
+    grid-column:1/-1;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    color:#D8C9A0;
+    padding:40px 20px;
+    border:1px dashed rgba(255,255,255,.25);
+    border-radius:4px;
+  }
+  .error{ color:#F3C9C3; }
+
+  footer{
+    margin-top:60px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8a7a5c;
+    letter-spacing:.05em;
+  }
+</style>
+</head>
+<body>
+
+  <div class="drawer">
+    <div class="eyebrow">Belajar API · Fetch · JSON · Render</div>
+    <div class="label-holder">
+      <h1>LACI ANGGOTA</h1>
+      <p class="sub">DIREKTORI KARTU INDEKS — 10 ENTRI</p>
+    </div>
+
+    <div class="controls">
+      <button class="pull" id="loadBtn">Tarik Laci ⇒ Muat Data</button>
+      <input class="search" id="searchBox" type="text" placeholder="Telusuri nama…" disabled aria-label="Telusuri nama anggota">
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+
+  <div class="index" id="index"></div>
+
+  <footer>KARTU DIRENDER LANGSUNG DARI JSON · TIDAK ADA DATA YANG DISIMPAN DI SERVER</footer>
+
+<script>
+  const loadBtn   = document.getElementById('loadBtn');
+  const searchBox = document.getElementById('searchBox');
+  const indexEl   = document.getElementById('index');
+  const statusEl  = document.getElementById('status');
+
+  const DATA_URL = 'https://jsonplaceholder.typicode.com/users';
+  let members = [];
+
+  function cardHTML(u, i){
+    const letter = u.name.charAt(0).toUpperCase();
+    const id = String(u.id).padStart(2, '0');
+    const alamat = `${u.address.street}, ${u.address.suite} — ${u.address.city} ${u.address.zipcode}`;
+    return `
+      <article class="card" style="animation-delay:${i * 45}ms">
+        <span class="hole l"></span>
+        <span class="hole r"></span>
+        <span class="tab">${letter}</span>
+        <div class="idno">KARTU NO. ${id}</div>
+        <h2>${u.name}</h2>
+        <div class="company">${u.company.name}</div>
+        <div class="field"><span class="k">EMAIL</span><span class="v">${u.email}</span></div>
+        <div class="field"><span class="k">ALAMAT</span><span class="v">${alamat}</span></div>
+        <div class="field"><span class="k">TELP</span><span class="v">${u.phone.split(' ')[0]}</span></div>
+      </article>
+    `;
+  }
+
+  function render(list){
+    if(!list.length){
+      indexEl.innerHTML = `<div class="empty">Tidak ada kartu yang cocok. Coba kata kunci lain.</div>`;
+      return;
+    }
+    indexEl.innerHTML = list.map(cardHTML).join('');
+  }
+
+  async function loadData(){
+    loadBtn.disabled = true;
+    loadBtn.textContent = 'Menyortir kartu…';
+    statusEl.textContent = 'Mengambil data dari API…';
+    indexEl.innerHTML = '';
+
+    try{
+      const res = await fetch(DATA_URL);
+      
+      if(!res.ok) throw new Error('Status ' + res.status);
+      members = await res.json();
+      render(members);
+      statusEl.textContent = `${members.length} kartu dimuat.`;
+      searchBox.disabled = false;
+      loadBtn.textContent = 'Muat Ulang';
+    }catch(err){
+      indexEl.innerHTML = `<div class="error">Gagal memuat data (${err.message}). Periksa koneksi lalu coba lagi.</div>`;
+      statusEl.textContent = '';
+      loadBtn.textContent = 'Coba Lagi';
+    }finally{
+      loadBtn.disabled = false;
+    }
+  }
+
+  loadBtn.addEventListener('click', loadData);
+
+  searchBox.addEventListener('input', () => {
+    const q = searchBox.value.trim().toLowerCase();
+    const filtered = members.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+    render(filtered);
+  });
+</script>
+</body>
+</html>
